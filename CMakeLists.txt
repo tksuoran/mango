@@ -800,6 +800,7 @@ set(FILESYSTEM_HEADERS
 )
 set(IMAGE_HEADERS
     ${MANGO_INCLUDE_DIR}/image/bicubic.hpp
+    ${MANGO_INCLUDE_DIR}/image/block_kernels.hpp
     ${MANGO_INCLUDE_DIR}/image/blitter.hpp
     ${MANGO_INCLUDE_DIR}/image/color.hpp
     ${MANGO_INCLUDE_DIR}/image/compression.hpp
@@ -933,6 +934,7 @@ set(IMAGE_SOURCES
     ${MANGO_SOURCE_DIR}/image/block.cpp
     ${MANGO_SOURCE_DIR}/image/block_dxt.cpp
     ${MANGO_SOURCE_DIR}/image/block_fxt1.cpp
+    ${MANGO_SOURCE_DIR}/image/block_kernels.cpp
     ${MANGO_SOURCE_DIR}/image/block_pvrtc.cpp
     ${MANGO_SOURCE_DIR}/image/block_yuv.cpp
     ${MANGO_SOURCE_DIR}/image/color.cpp
