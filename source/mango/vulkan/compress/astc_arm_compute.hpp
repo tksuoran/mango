@@ -5,9 +5,11 @@
 #pragma once
 
 #include <functional>
+#include <iterator>
 #include <string>
 
 #include <mango/core/configure.hpp>
+#include <mango/image/astc_kernels.hpp>
 #include <mango/vulkan/vulkan_api.hpp>
 #include <mango/vulkan/allocator.hpp>
 #include "../queue_submitter.hpp"
@@ -37,7 +39,7 @@ namespace mango::vulkan
     class AstcArmCompute
     {
     public:
-        static constexpr int kSizeCount = 14;
+        static constexpr int kSizeCount = int(std::size(image::AstcHighFootprints));
 
         AstcArmCompute() = default;
         ~AstcArmCompute();
@@ -64,14 +66,14 @@ namespace mango::vulkan
         static void sizeDims(int index, int& block_w, int& block_h);
 
     private:
-        static constexpr int kPassCount = 7;
+        static constexpr int kPassCount = int(image::AstcHighPlan::PassCount);
 
         struct SizePipe
         {
             VkShaderModule shader[kPassCount] = {};
             VkPipeline pipeline[kPassCount] = {};
             u32 maxTop = 0;     // MAX_TOP baked into the shaders
-            std::string defineKey; // ASTC_ARM_DEFINES fingerprint
+            std::string defineKey; // AstcHighConfig::defines baked into the shaders
         };
 
         VkPhysicalDevice m_physical = VK_NULL_HANDLE;
@@ -95,7 +97,7 @@ namespace mango::vulkan
                           VkMemoryPropertyFlags props,
                           VkBuffer& buffer, VkDeviceMemory& memory) const;
         VkResult submitOneTime(const std::function<void(VkCommandBuffer)>& record) const;
-        bool buildSize(int index, u32 ntop, std::string& error);
+        bool buildSize(int index, const image::AstcHighConfig& config, u32 ntop, std::string& error);
     };
 
 } // namespace mango::vulkan

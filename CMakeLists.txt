@@ -799,6 +799,7 @@ set(FILESYSTEM_HEADERS
     ${MANGO_INCLUDE_DIR}/filesystem/path.hpp
 )
 set(IMAGE_HEADERS
+    ${MANGO_INCLUDE_DIR}/image/astc_kernels.hpp
     ${MANGO_INCLUDE_DIR}/image/bicubic.hpp
     ${MANGO_INCLUDE_DIR}/image/block_kernels.hpp
     ${MANGO_INCLUDE_DIR}/image/blitter.hpp
@@ -929,6 +930,7 @@ set(IMPORT3D_HEADERS
 )
 
 set(IMAGE_SOURCES
+    ${MANGO_SOURCE_DIR}/image/astc_kernels.cpp
     ${MANGO_SOURCE_DIR}/image/bicubic.cpp
     ${MANGO_SOURCE_DIR}/image/blitter.cpp
     ${MANGO_SOURCE_DIR}/image/block.cpp
