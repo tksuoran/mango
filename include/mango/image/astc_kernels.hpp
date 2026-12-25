@@ -112,7 +112,7 @@ namespace mango::image
 
         u32 block_count = 0;
         u32 chunk_blocks = 0;   // blocks of every chunk but the last
-        u32 chunk_count = 0;    // 0: unsupported footprint or empty image
+        u32 chunk_count = 0;    // 0: unsupported footprint, empty image, or a buffer over max_buffer_bytes
 
         // Bins must be zero before the first chunk; the passes reset it for the
         // next one. False when no pass uses Bins and Order (one candidate).
@@ -133,6 +133,10 @@ namespace mango::image
         AstcHighDispatch getDispatch(u32 chunk, u32 pass) const;
     };
 
-    AstcHighPlan getAstcHighPlan(const AstcHighConfig& config, u32 width, u32 height);
+    // max_buffer_bytes is the largest storage buffer binding of the device
+    // (Vulkan: VkPhysicalDeviceLimits::maxStorageBufferRange); the chunks are
+    // sized so that no buffer of the plan is larger. Blocks holds the whole
+    // image: an image whose Blocks do not fit gets an empty plan.
+    AstcHighPlan getAstcHighPlan(const AstcHighConfig& config, u32 width, u32 height, u64 max_buffer_bytes = ~u64(0));
 
 } // namespace mango::image

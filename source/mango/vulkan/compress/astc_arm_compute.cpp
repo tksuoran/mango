@@ -248,6 +248,10 @@ namespace
         m_pool = pool;
         m_allocator = &allocator;
 
+        VkPhysicalDeviceProperties properties {};
+        vkGetPhysicalDeviceProperties(physical, &properties);
+        m_max_storage_range = properties.limits.maxStorageBufferRange;
+
         std::vector<u32> tables = getAstcHighTables();
         if (tables.empty())
         {
@@ -354,10 +358,10 @@ namespace
             return result;
         }
         const AstcHighConfig config = makeConfig(block_w, block_h, effort);
-        const AstcHighPlan plan = getAstcHighPlan(config, width, height);
+        const AstcHighPlan plan = getAstcHighPlan(config, width, height, m_max_storage_range);
         if (!plan.chunk_count)
         {
-            result.error = "ASTC arm: empty image";
+            result.error = "ASTC arm: empty image, or its blocks exceed maxStorageBufferRange";
             return result;
         }
         const u32 ntop = plan.parameters.ntop;

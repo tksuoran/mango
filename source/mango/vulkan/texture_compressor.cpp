@@ -255,6 +255,7 @@ namespace mango::vulkan
         TextureCompressorConfig config;
         QueueSubmitter submitter;
         VkCommandPool pool = VK_NULL_HANDLE;
+        VkDeviceSize maxStorageRange = 0; // VkPhysicalDeviceLimits::maxStorageBufferRange
         std::string initError; // set when construction failed; every compress then fails
 
         Bc1Compute bc1;
@@ -304,6 +305,10 @@ namespace mango::vulkan
             , config(config)
             , submitter(device, queue, config.submit)
         {
+            VkPhysicalDeviceProperties properties {};
+            vkGetPhysicalDeviceProperties(physical, &properties);
+            maxStorageRange = properties.limits.maxStorageBufferRange;
+
             VkCommandPoolCreateInfo info
             {
                 .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
@@ -583,12 +588,20 @@ namespace mango::vulkan
                 return failed;
             }
 
+            // Every encoder writes the blocks of the whole image through one storage buffer binding.
+            const u64 encodedBytes = blockByteCount(written, req.width, req.height);
+            if (encodedBytes > maxStorageRange)
+            {
+                failed.error = "compress: the blocks of the image exceed maxStorageBufferRange of this device";
+                return failed;
+            }
+
             std::vector<u8> blocks;
             u8* blockData = nullptr;
             u64 blockBytes = 0;
             if (req.output == CompressOutput::Blocks)
             {
-                blockBytes = blockByteCount(written, req.width, req.height);
+                blockBytes = encodedBytes;
                 if (blockBytes == 0)
                 {
                     failed.error = "compress: block size is unknown";

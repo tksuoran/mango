@@ -5043,7 +5043,7 @@ static const u16 kModePercentile[28672] =
         return buildTables();
     }
 
-    AstcHighPlan getAstcHighPlan(const AstcHighConfig& config, u32 width, u32 height)
+    AstcHighPlan getAstcHighPlan(const AstcHighConfig& config, u32 width, u32 height, u64 max_buffer_bytes)
     {
         AstcHighPlan plan;
         if (getSizeIndex(config.block_width, config.block_height) < 0 || !width || !height)
@@ -5068,7 +5068,9 @@ static const u16 kModePercentile[28672] =
         const u64 partial_bytes = u64(nslots) * groups * ntop * 8;
         const u64 per_block = rec_bytes + partial_bytes + ntop * 4 + ntop * 32;
         // Refine dispatches ntop invocations per block in one dimension (65535 workgroups max).
-        const u64 max_chunk = std::min<u64>(kChunkBytes / per_block, 65535ull * 64 / ntop) / 64 * 64;
+        // No scratch buffer of a chunk is larger than one storage buffer binding of the device.
+        const u64 largest_per_block = std::max<u64>({ rec_bytes, partial_bytes, u64(ntop) * 32 });
+        const u64 max_chunk = std::min<u64>({ kChunkBytes / per_block, max_buffer_bytes / largest_per_block, 65535ull * 64 / ntop }) / 64 * 64;
         const u32 chunk = u32(std::clamp<u64>(max_chunk, 64, (total_blocks + 63) / 64 * 64));
 
         plan.block_count = total_blocks;
@@ -5085,6 +5087,13 @@ static const u16 kModePercentile[28672] =
         plan.buffer_bytes[7] = u64(chunk) * partial_bytes;
         plan.buffer_bytes[9] = (2 * kKeys + 1) * 4;
         plan.buffer_bytes[10] = u64(chunk) * ntop * 4;
+
+        // Blocks, Tables and Bins do not shrink with the chunk, and a chunk has 64 blocks at least.
+        for (u64 bytes : plan.buffer_bytes)
+        {
+            if (bytes > max_buffer_bytes)
+                return AstcHighPlan();
+        }
 
         plan.parameters.width = width;
         plan.parameters.height = height;
